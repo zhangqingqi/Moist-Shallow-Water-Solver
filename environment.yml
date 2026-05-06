@@ -1,0 +1,14 @@
+name: mjo_betaplane
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - scipy
+  - matplotlib
+  - xarray
+  - netcdf4
+  - numba
+  - tqdm
+  - pytest
+  - jupyterlab

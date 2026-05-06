@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "betaplane_swe"
+version = "0.1.0"
+description = "Equatorial beta-plane moist shallow-water solver implementing Vallis (2021) up to Section 6.2."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "MJO project" }]
+dependencies = [
+  "numpy",
+  "scipy",
+  "matplotlib",
+  "xarray",
+  "netCDF4",
+  "tqdm",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+fast = ["numba"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["betaplane_swe*"]

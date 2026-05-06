@@ -1,0 +1,13 @@
+name,kind,sigma,gamma,r_m,nc
+exp3_long_R5_maxsmooth_sigma2,sigma,2,0.8,0.10,output/exp3_long_R5_maxsmooth_sigma2.nc
+exp3_long_R5_maxsmooth_sigma3,sigma,3,0.8,0.10,output/exp3_long_R5_maxsmooth_sigma3.nc
+exp3_long_R5_maxsmooth_sigma1_gamma0p4_r0p05,gamma_r,1.0,0.4,0.05,output/exp3_long_R5_maxsmooth_sigma1_gamma0p4_r0p05.nc
+exp3_long_R5_maxsmooth_sigma1_gamma0p4_r0p10,gamma_r,1.0,0.4,0.10,output/exp3_long_R5_maxsmooth_sigma1_gamma0p4_r0p10.nc
+exp3_long_R5_maxsmooth_sigma1_gamma0p6_r0p05,gamma_r,1.0,0.6,0.05,output/exp3_long_R5_maxsmooth_sigma1_gamma0p6_r0p05.nc
+exp3_long_R5_maxsmooth_sigma1_gamma0p6_r0p10,gamma_r,1.0,0.6,0.10,output/exp3_long_R5_maxsmooth_sigma1_gamma0p6_r0p10.nc
+exp3_long_R5_maxsmooth_sigma1_gamma0p8_r0p05,gamma_r,1.0,0.8,0.05,output/exp3_long_R5_maxsmooth_sigma1_gamma0p8_r0p05.nc
+exp3_long_R5_maxsmooth_sigma1_gamma0p8_r0p10,gamma_r,1.0,0.8,0.10,output/exp3_long_R5_maxsmooth_sigma1_gamma0p8_r0p10.nc
+exp3_long_R5_maxsmooth_sigma1_gamma1p0_r0p05,gamma_r,1.0,1.0,0.05,output/exp3_long_R5_maxsmooth_sigma1_gamma1p0_r0p05.nc
+exp3_long_R5_maxsmooth_sigma1_gamma1p0_r0p10,gamma_r,1.0,1.0,0.10,output/exp3_long_R5_maxsmooth_sigma1_gamma1p0_r0p10.nc
+exp3_long_R5_maxsmooth_sigma1_gamma1p2_r0p05,gamma_r,1.0,1.2,0.05,output/exp3_long_R5_maxsmooth_sigma1_gamma1p2_r0p05.nc
+exp3_long_R5_maxsmooth_sigma1_gamma1p2_r0p10,gamma_r,1.0,1.2,0.10,output/exp3_long_R5_maxsmooth_sigma1_gamma1p2_r0p10.nc
