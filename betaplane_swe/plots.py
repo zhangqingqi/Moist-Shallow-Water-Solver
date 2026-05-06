@@ -177,9 +177,16 @@ def save_center_track(
     centers_h: Optional[np.ndarray] = None,
     centers_C: Optional[np.ndarray] = None,
     centers_Q: Optional[np.ndarray] = None,
+    centers_div: Optional[np.ndarray] = None,
+    centers_divuq: Optional[np.ndarray] = None,
     title: str = "",
 ) -> None:
-    """Plot tracked centroids vs. time."""
+    """Plot tracked centroids vs. time.
+
+    `centers_div`, `centers_divuq` are the x-argmax of `-div(u)` and
+    `-div(uq)` in the equator-band; they show the mass- and moisture-flux
+    convergence peaks that drive the V21 §6.2 propagation.
+    """
     fig, ax = plt.subplots(figsize=(7, 4))
     if centers_h is not None:
         ax.plot(times, centers_h, label="centre of -h", lw=1.5)
@@ -187,9 +194,27 @@ def save_center_track(
         ax.plot(times, centers_C, label="centre of C", lw=1.5)
     if centers_Q is not None:
         ax.plot(times, centers_Q, label="centre of Q_L", lw=1.5, ls="--")
+    if centers_div is not None:
+        ax.plot(
+            times,
+            centers_div,
+            label=r"argmax$_x$ $-\nabla\cdot\mathbf{u}$",
+            color="red",
+            lw=1.2,
+            ls="-.",
+        )
+    if centers_divuq is not None:
+        ax.plot(
+            times,
+            centers_divuq,
+            label=r"argmax$_x$ $-\nabla\cdot(\mathbf{u}q)$",
+            color="magenta",
+            lw=1.2,
+            ls=":",
+        )
     ax.set_xlabel("t / T_0")
     ax.set_ylabel("x / L_d")
-    ax.legend(loc="best", frameon=False)
+    ax.legend(loc="best", frameon=False, fontsize=9)
     ax.set_title(title or "Pattern centroid tracking")
     fig.tight_layout()
     os.makedirs(os.path.dirname(os.path.abspath(path)) or ".", exist_ok=True)

@@ -41,6 +41,8 @@ class RunResult:
     centers_h: np.ndarray       # (Nt,)  x-centroid of -h
     centers_C: np.ndarray       # (Nt,)  x-centroid of C (NaN where C ~ 0)
     centers_Q: np.ndarray       # (Nt,)  x-centroid of moving heater (NaN if off)
+    centers_div: np.ndarray     # (Nt,)  x-argmax of -div(u) in |y|<=3 L_d
+    centers_divuq: np.ndarray   # (Nt,)  x-argmax of -div(uq), NaN if dry
     propagation_c: float        # estimated dx/dt of -h centroid (units: c)
     nc_path: str
     figure_dir: str
@@ -149,9 +151,13 @@ def run(cfg: ExperimentConfig) -> RunResult:
     centers_h: List[float] = []
     centers_C: List[float] = []
     centers_Q: List[float] = []
+    centers_div: List[float] = []     # x-argmax of -div(u) within |y|<=3 L_d
+    centers_divuq: List[float] = []   # x-argmax of -div(uq), moisture only
     energy: List[float] = []
     output_times: List[float] = []
     h_slices: List[np.ndarray] = []
+    # Search band for the max-div centroid (V21 §6.2 disturbance lives near eq).
+    div_search_band_y: float = 3.0
     # Running last-known-good centre of -h (avoids NaN poisoning of prev_x).
     last_h_x: float = float("nan")
 
@@ -273,6 +279,33 @@ def run(cfg: ExperimentConfig) -> RunResult:
             else:
                 centers_Q.append(np.nan)
 
+            # Argmax-of-divergence centres on the equator-band (|y|<=3 L_d):
+            #   X_div   = argmax_x(-div(u))   = mass-flux convergence peak
+            #   X_divuq = argmax_x(-div(uq))  = moisture-flux convergence peak
+            ndu = -(
+                (np.roll(u_arr, -1, axis=1) - np.roll(u_arr, 1, axis=1))
+                / (2.0 * grid.dx)
+                + np.gradient(v_arr, grid.dy, axis=0)
+            )
+            band = np.abs(grid.y) <= div_search_band_y
+            sub = ndu[band, :]
+            j_d, i_d = np.unravel_index(int(np.argmax(sub)), sub.shape)
+            centers_div.append(float(grid.x[i_d]))
+
+            if cfg.evolve_moisture:
+                uq = u_arr * q_arr
+                vq = v_arr * q_arr
+                nduq = -(
+                    (np.roll(uq, -1, axis=1) - np.roll(uq, 1, axis=1))
+                    / (2.0 * grid.dx)
+                    + np.gradient(vq, grid.dy, axis=0)
+                )
+                sub_uq = nduq[band, :]
+                j_uq, i_uq = np.unravel_index(int(np.argmax(sub_uq)), sub_uq.shape)
+                centers_divuq.append(float(grid.x[i_uq]))
+            else:
+                centers_divuq.append(np.nan)
+
             output_times.append(t)
             j_eq = int(np.argmin(np.abs(grid.y)))
             h_slices.append(h_arr[j_eq, :].copy())
@@ -305,6 +338,8 @@ def run(cfg: ExperimentConfig) -> RunResult:
                 "center_h_x": centers_h[-1],
                 "center_C_x": centers_C[-1],
                 "center_Q_x": centers_Q[-1],
+                "center_div_x": centers_div[-1],
+                "center_divuq_x": centers_divuq[-1],
             }
             logger.append(t, twoD, scalars)
 
@@ -394,6 +429,8 @@ def run(cfg: ExperimentConfig) -> RunResult:
     centers_h_arr = np.asarray(centers_h, dtype=float)
     centers_C_arr = np.asarray(centers_C, dtype=float)
     centers_Q_arr = np.asarray(centers_Q, dtype=float)
+    centers_div_arr = np.asarray(centers_div, dtype=float)
+    centers_divuq_arr = np.asarray(centers_divuq, dtype=float)
 
     # Propagation speed: only meaningful when moisture is on and we have a track.
     if cfg.T_spinup is not None and np.isfinite(centers_h_arr[-1]):
@@ -432,8 +469,24 @@ def run(cfg: ExperimentConfig) -> RunResult:
             centers_h=centers_h_arr,
             centers_C=centers_C_arr,
             centers_Q=centers_Q_arr,
+            centers_div=centers_div_arr,
+            centers_divuq=centers_divuq_arr,
             title=f"{cfg.name}: centroid tracks",
         )
+
+        # Build a state-evolution GIF with the divergence-max markers.
+        try:
+            from .animate import save_state_gif
+
+            save_state_gif(
+                logger.path,
+                os.path.join(fig_dir, "gif"),
+                stride=max(1, len(times_arr) // 200),  # cap ~200 frames
+                fps=8.0,
+                verbose=True,
+            )
+        except Exception as exc:
+            print(f"[{cfg.name}] GIF generation skipped: {exc}", flush=True)
 
     final_state = State.from_packed(packed, t)
     elapsed = _time.time() - t_wall_start
@@ -449,6 +502,8 @@ def run(cfg: ExperimentConfig) -> RunResult:
         centers_h=centers_h_arr,
         centers_C=centers_C_arr,
         centers_Q=centers_Q_arr,
+        centers_div=centers_div_arr,
+        centers_divuq=centers_divuq_arr,
         propagation_c=prop_c,
         nc_path=logger.path,
         figure_dir=fig_dir,
